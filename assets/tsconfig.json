@@ -1,0 +1,12 @@
+// Configura o preenchimento automático no editor com os mesmos caminhos de dependências usados pelo esbuild.
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "*": ["../deps/*"]
+    },
+    "allowJs": true,
+    "noEmit": true
+  },
+  "include": ["js/**/*"]
+}
