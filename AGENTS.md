@@ -1,5 +1,51 @@
 This is a web application written using the Phoenix web framework.
 
+## Revisão antes do commit
+
+Depois de aplicar e verificar as mudanças, informe quais arquivos foram alterados e peça ao usuário para revisar o diff no editor. Aguarde a aprovação explícita antes de criar ou alterar qualquer commit, inclusive com `git commit --amend`.
+
+## Fluxo de desenvolvimento
+
+Antes de trabalhar em uma issue, leia o [registro de issues](issue-report.md) e consulte a especificação no GitHub. Atualize o registro ao iniciar o trabalho e quando houver decisões relevantes, resultados de verificação, bloqueios ou um PR vinculado.
+
+1. **Especificação.** Defina o objetivo, o escopo e os critérios de aceite antes de iniciar a implementação.
+2. **Issue.** Registre a especificação em uma issue do GitHub. Divida entregas independentes em issues próprias quando isso facilitar a implementação e a revisão.
+3. **Implementação.** Crie uma branch de trabalho a partir de `dev` para a issue. Implemente o escopo acordado e execute `mix precommit` antes de concluir a alteração.
+4. **Pull request.** Abra um PR da branch de trabalho para `dev`. Vincule a issue e descreva as mudanças, como foram verificadas e o que precisa de atenção na revisão.
+5. **Registro do desenvolvimento.** Use os comentários do PR para registrar decisões, resultados das verificações e pontos em aberto. Atualize o texto da issue com as decisões que afetarem o escopo ou os critérios de aceite, mantendo o PR vinculado.
+6. **Revisão humana.** Uma pessoa revisa o PR, confere os critérios de aceite e solicita ajustes quando necessário. Aguarde a aprovação humana antes do merge.
+7. **Merge e fechamento.** Depois da aprovação e das verificações exigidas, faça o merge em `dev`. Feche a issue quando a entrega estiver integrada e seus critérios de aceite estiverem cumpridos. Use o vínculo com o PR para registrar a entrega.
+
+### Mensagens de commit
+
+Inicie a primeira linha com o tipo seguido de uma barra e um espaço. Em seguida, escreva um resumo curto da mudança.
+
+- `feat/` para novas funcionalidades.
+- `fix/` para correções de bugs.
+- `refactor/` para reestruturações que preservam o comportamento.
+- `docs/` para documentação.
+- `test/` para mudanças em testes.
+- `style/` para formatação sem alterações de comportamento.
+- `build/` para build ou dependências.
+- `ci/` para automação de integração contínua.
+- `chore/` para outras tarefas de manutenção.
+
+Exemplo de mensagem com referência à issue: `feat/ Modelar projetos e publicações (#1)`.
+
+### Branches principais
+
+| Branch | Estado do projeto | Como recebe alterações |
+| --- | --- | --- |
+| `dev` | Em desenvolvimento | PRs de branches de trabalho vinculadas a issues. |
+| `homologação` | Em teste | PR de promoção de `dev`, para validar a versão integrada. |
+| `master` | Testado | PR de promoção de `homologação`, após a validação da versão. |
+
+Integre alterações nas três branches principais por PR com revisão humana. Registre o resultado dos testes de homologação no PR de promoção antes de integrar em `master`.
+
+## Documentação de funções
+
+Ao implementar ou alterar uma função, coloque um comentário imediatamente acima da definição. Explique o que ela faz e, quando relevante para a revisão, descreva o retorno, os efeitos ou as regras que ela garante. Aplique a regra a funções públicas, privadas e callbacks.
+
 ## Project guidelines
 
 - Use `mix precommit` alias when you are done with all changes and fix any pending issues
