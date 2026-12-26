@@ -1,5 +1,9 @@
 import Config
 
+config :portfolio,
+       :admin_credentials,
+       {System.get_env("ADMIN_USERNAME"), System.get_env("ADMIN_PASSWORD_HASH")}
+
 # Em releases, defina PHX_SERVER=true para iniciar o servidor HTTP.
 if System.get_env("PHX_SERVER") do
   config :portfolio, PortfolioWeb.Endpoint, server: true

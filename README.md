@@ -38,3 +38,24 @@ docker compose exec app mix format --check-formatted
 docker compose exec app mix compile --warnings-as-errors
 docker compose exec app mix test
 ```
+
+## Acesso administrativo
+
+Configure `ADMIN_USERNAME` e `ADMIN_PASSWORD_HASH` no ambiente da aplicação.
+Gere o hash em Bash com os comandos abaixo, usando uma senha forte e exclusiva.
+
+```bash
+read -rs -p 'Senha administrativa: ' admin_password
+printf '\n'
+export ADMIN_PASSWORD_HASH="$(
+  printf '%s' "$admin_password" |
+    mix run --no-start -e 'IO.puts(Portfolio.Admin.hash_password(IO.read(:stdio, :eof)))'
+)"
+unset admin_password
+export ADMIN_USERNAME=admin
+```
+
+Execute as migrações e acesse `/admin/login`. O Docker Compose repassa as duas
+variáveis do ambiente local. Em produção, configure-as no serviço que executa
+a aplicação e sirva a área administrativa via HTTPS. As sessões expiram em
+oito horas e são revogadas ao sair.

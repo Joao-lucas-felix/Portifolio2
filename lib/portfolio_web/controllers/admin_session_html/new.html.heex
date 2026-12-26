@@ -1,0 +1,22 @@
+<Layouts.app flash={@flash}>
+  <section class="mx-auto max-w-sm space-y-6">
+    <h1 class="text-2xl font-semibold">Acesso administrativo</h1>
+    <.form for={@form} id="admin-login-form" action={~p"/admin/login"} class="space-y-4">
+      <.input field={@form[:username]} label="Usuário" autocomplete="username" required />
+      <.input
+        field={@form[:password]}
+        type="password"
+        label="Senha"
+        autocomplete="current-password"
+        required
+      />
+      <button
+        id="admin-login-submit"
+        type="submit"
+        class="w-full rounded-lg bg-zinc-900 px-4 py-2 text-white transition hover:bg-zinc-700"
+      >
+        Entrar
+      </button>
+    </.form>
+  </section>
+</Layouts.app>

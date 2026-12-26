@@ -3,6 +3,8 @@ services:
     build: .
     command: ["sh", "-c", "mix ecto.create && mix ecto.migrate && exec mix phx.server"]
     environment:
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
       DATABASE_HOST: db
       PHX_BIND_ALL: "true"
     depends_on:

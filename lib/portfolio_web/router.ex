@@ -10,6 +10,27 @@ defmodule PortfolioWeb.Router do
     plug :put_secure_browser_headers
   end
 
+  pipeline :admin do
+    plug PortfolioWeb.AdminAuth
+  end
+
+  scope "/admin", PortfolioWeb do
+    pipe_through :browser
+
+    get "/login", AdminSessionController, :new
+    post "/login", AdminSessionController, :create
+  end
+
+  scope "/admin", PortfolioWeb do
+    pipe_through [:browser, :admin]
+
+    delete "/logout", AdminSessionController, :delete
+
+    live_session :admin, on_mount: {PortfolioWeb.AdminAuth, :require_admin} do
+      live "/", AdminLive
+    end
+  end
+
   pipeline :api do
     plug :accepts, ["json"]
   end
