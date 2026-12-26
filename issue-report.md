@@ -5,8 +5,8 @@ Consulte a issue no GitHub para obter a especificação e os critérios de aceit
 | Issue | Estado |
 | --- | --- |
 | [#1 · Modelar projetos e publicações][1] | Integrada em dev pelo [PR #10](https://github.com/Joao-lucas-felix/Portifolio2/pull/10) |
-| [#2 · Autenticar e proteger a área administrativa][2] | Implementada localmente, aguardando revisão do diff |
-| [#3 · Integrar anexos locais e controlar a visibilidade][3] | Aberta |
+| [#2 · Autenticar e proteger a área administrativa][2] | Integrada em dev pelo [PR #11](https://github.com/Joao-lucas-felix/Portifolio2/pull/11) |
+| [#3 · Integrar anexos locais e controlar a visibilidade][3] | [PR #12](https://github.com/Joao-lucas-felix/Portifolio2/pull/12) aberto para `dev`, aguardando revisão humana |
 | [#4 · Construir o painel de gestão de conteúdo][4] | Aberta |
 | [#5 · Implementar edição e leitura segura de Markdown][5] | Aberta |
 | [#6 · Construir o portfólio público][6] | Aberta |
@@ -30,6 +30,15 @@ Consulte a issue no GitHub para obter a especificação e os critérios de aceit
 - PBKDF2-HMAC-SHA256 da OTP verifica as senhas. O banco armazena apenas o resumo dos tokens com prazo de oito horas.
 - Verificação: `mix precommit` passou com 13 testes na base atualizada, incluindo rejeição de acesso, renovação de sessão, logout e bloqueio de eventos após revogação.
 - Integração local via Docker Compose: formulário, login, acesso autenticado, logout e novo bloqueio de acesso verificados por HTTP.
+
+## [#3 · Integrar anexos locais e controlar a visibilidade][3]
+
+- Branch `feat/local-attachments`, criada a partir de `dev` após a integração das issues #1 e #2.
+- Escopo: validar e armazenar anexos fora de `priv/static`, servir downloads conforme a publicação e a sessão administrativa, e tratar repetição, falhas parciais e limpeza de órfãos.
+- Formatos aceitos: PDF, PNG, JPEG, GIF, WebP, MP3 e WAV, até 10 MiB. A validação confere a extensão e o cabeçalho do arquivo.
+- O UUID identifica o arquivo e permite repetir o mesmo upload. A limpeza pode ser executada após exclusões ou interrupções de gravação.
+- Verificação: `mix precommit` passou com 16 testes. `docker compose config --quiet` validou a configuração do volume.
+- Commit `ee5ff35` publicado em `feat/local-attachments` e enviado para revisão pelo [PR #12](https://github.com/Joao-lucas-felix/Portifolio2/pull/12).
 
 [1]: https://github.com/Joao-lucas-felix/Portifolio2/issues/1
 [2]: https://github.com/Joao-lucas-felix/Portifolio2/issues/2

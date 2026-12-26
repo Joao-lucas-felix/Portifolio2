@@ -41,6 +41,12 @@ defmodule PortfolioWeb.Router do
     get "/", PageController, :home
   end
 
+  scope "/", PortfolioWeb do
+    pipe_through [:fetch_session, :put_secure_browser_headers]
+
+    get "/attachments/:id", AttachmentController, :show
+  end
+
   # Restringe o LiveDashboard e a prévia de e-mails ao ambiente de desenvolvimento.
   if Application.compile_env(:portfolio, :dev_routes) do
     import Phoenix.LiveDashboard.Router

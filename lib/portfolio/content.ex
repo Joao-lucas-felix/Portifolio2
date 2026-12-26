@@ -4,7 +4,7 @@ defmodule Portfolio.Content do
   """
 
   import Ecto.Query
-  alias Portfolio.Content.Entry
+  alias Portfolio.Content.{Attachment, Attachments, Entry}
   alias Portfolio.Repo
 
   # Lista todas as entradas para gestão, da mais recente à mais antiga.
@@ -45,6 +45,22 @@ defmodule Portfolio.Content do
   # Busca uma entrada pública pelo slug e retorna nil quando ela está indisponível.
   def get_published_entry_by_slug(slug) when is_binary(slug) do
     Repo.get_by(published_entries(), slug: slug)
+  end
+
+  # Busca um anexo por UUID e aplica a regra de publicação a visitantes.
+  def get_downloadable_attachment(id, admin?) when is_boolean(admin?) do
+    with {:ok, id} <- Attachments.cast_id(id) do
+      entries = if admin?, do: Entry, else: published_entries()
+
+      Repo.one(
+        from attachment in Attachment,
+          join: entry in subquery(entries),
+          on: entry.id == attachment.entry_id,
+          where: attachment.id == ^id
+      )
+    else
+      {:error, :invalid_id} -> nil
+    end
   end
 
   # Publica a entrada com a data atual em UTC e mantém a data se ela já estiver publicada.
