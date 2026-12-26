@@ -6,7 +6,7 @@ Consulte a issue no GitHub para obter a especificação e os critérios de aceit
 | --- | --- |
 | [#1 · Modelar projetos e publicações][1] | Integrada em dev pelo [PR #10](https://github.com/Joao-lucas-felix/Portifolio2/pull/10) |
 | [#2 · Autenticar e proteger a área administrativa][2] | Integrada em dev pelo [PR #11](https://github.com/Joao-lucas-felix/Portifolio2/pull/11) |
-| [#3 · Integrar anexos locais e controlar a visibilidade][3] | Implementada localmente, aguardando revisão do diff |
+| [#3 · Integrar anexos locais e controlar a visibilidade][3] | [PR #12](https://github.com/Joao-lucas-felix/Portifolio2/pull/12) aberto para `dev`, aguardando revisão humana |
 | [#4 · Construir o painel de gestão de conteúdo][4] | Aberta |
 | [#5 · Implementar edição e leitura segura de Markdown][5] | Aberta |
 | [#6 · Construir o portfólio público][6] | Aberta |
@@ -38,6 +38,7 @@ Consulte a issue no GitHub para obter a especificação e os critérios de aceit
 - Formatos aceitos: PDF, PNG, JPEG, GIF, WebP, MP3 e WAV, até 10 MiB. A validação confere a extensão e o cabeçalho do arquivo.
 - O UUID identifica o arquivo e permite repetir o mesmo upload. A limpeza pode ser executada após exclusões ou interrupções de gravação.
 - Verificação: `mix precommit` passou com 16 testes. `docker compose config --quiet` validou a configuração do volume.
+- Commit `ee5ff35` publicado em `feat/local-attachments` e enviado para revisão pelo [PR #12](https://github.com/Joao-lucas-felix/Portifolio2/pull/12).
 
 [1]: https://github.com/Joao-lucas-felix/Portifolio2/issues/1
 [2]: https://github.com/Joao-lucas-felix/Portifolio2/issues/2
