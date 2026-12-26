@@ -39,6 +39,24 @@ docker compose exec app mix compile --warnings-as-errors
 docker compose exec app mix test
 ```
 
+## Anexos locais
+
+O armazenamento aceita PDF, PNG, JPEG, GIF, WebP, MP3 e WAV de até 10 MiB.
+`Portfolio.Content.Attachments.store/3` recebe a entrada, um UUID gerado pelo
+chamador e um `Plug.Upload`. Reutilize o UUID ao repetir o mesmo upload.
+
+O download fica em `/attachments/:id`. Visitantes podem baixar anexos de
+entradas publicadas. Uma sessão administrativa ativa também permite baixar
+anexos de rascunhos.
+
+Os arquivos ficam em `storage/attachments`, com volume persistente no Compose.
+Após excluir entradas ou interromper uma gravação, execute a limpeza para
+remover arquivos sem registro e temporários de uploads.
+
+```sh
+docker compose exec app mix run -e 'IO.inspect(Portfolio.Content.Attachments.cleanup_orphans())'
+```
+
 ## Acesso administrativo
 
 Configure `ADMIN_USERNAME` e `ADMIN_PASSWORD_HASH` no ambiente da aplicação.
