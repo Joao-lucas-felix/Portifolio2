@@ -6,8 +6,8 @@ Consulte a issue no GitHub para obter a especificação e os critérios de aceit
 | --- | --- |
 | [#1 · Modelar projetos e publicações][1] | Integrada em dev pelo [PR #10](https://github.com/Joao-lucas-felix/Portifolio2/pull/10) |
 | [#2 · Autenticar e proteger a área administrativa][2] | Integrada em dev pelo [PR #11](https://github.com/Joao-lucas-felix/Portifolio2/pull/11) |
-| [#3 · Integrar anexos locais e controlar a visibilidade][3] | [PR #12](https://github.com/Joao-lucas-felix/Portifolio2/pull/12) aberto para `dev`, aguardando revisão humana |
-| [#4 · Construir o painel de gestão de conteúdo][4] | Aberta |
+| [#3 · Integrar anexos locais e controlar a visibilidade][3] | Integrada em dev pelo [PR #12](https://github.com/Joao-lucas-felix/Portifolio2/pull/12) |
+| [#4 · Construir o painel de gestão de conteúdo][4] | Implementada, aguardando revisão do diff |
 | [#5 · Implementar edição e leitura segura de Markdown][5] | Aberta |
 | [#6 · Construir o portfólio público][6] | Aberta |
 | [#7 · Entregar a API REST v1 com HATEOAS][7] | Aberta |
@@ -39,6 +39,13 @@ Consulte a issue no GitHub para obter a especificação e os critérios de aceit
 - O UUID identifica o arquivo e permite repetir o mesmo upload. A limpeza pode ser executada após exclusões ou interrupções de gravação.
 - Verificação: `mix precommit` passou com 16 testes. `docker compose config --quiet` validou a configuração do volume.
 - Commit `ee5ff35` publicado em `feat/local-attachments` e enviado para revisão pelo [PR #12](https://github.com/Joao-lucas-felix/Portifolio2/pull/12).
+
+## [#4 · Construir o painel de gestão de conteúdo][4]
+
+- Branch `feat/admin-content`, criada a partir de `dev` com o PR #12 integrado.
+- O painel autenticado deve listar, criar, editar, excluir, publicar e despublicar entradas, incluir e remover anexos e exibir erros de validação e armazenamento.
+- O cadastro da entrada precede o envio de anexos. Ao remover um anexo ou excluir a entrada, o painel executa a limpeza de órfãos e informa se ela ficou pendente.
+- Verificação: `mix precommit` passou com 20 testes, incluindo validação do formulário, operações do catálogo, acesso anônimo negado, remoção de arquivos e falhas de formato e armazenamento. `git diff --check` passou.
 
 [1]: https://github.com/Joao-lucas-felix/Portifolio2/issues/1
 [2]: https://github.com/Joao-lucas-felix/Portifolio2/issues/2

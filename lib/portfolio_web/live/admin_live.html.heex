@@ -1,0 +1,229 @@
+<Layouts.app flash={@flash}>
+  <section id="admin-home" class="mx-auto max-w-6xl space-y-8">
+    <header class="flex flex-wrap items-start justify-between gap-4 border-b border-base-content/15 pb-6">
+      <div class="space-y-2">
+        <h1 class="text-3xl font-semibold tracking-tight">Área administrativa</h1>
+        <p class="text-sm text-base-content/70">
+          Gerencie os projetos e as publicações do portfólio.
+        </p>
+      </div>
+      <.form for={@logout_form} id="admin-logout-form" action={~p"/admin/logout"} method="delete">
+        <button
+          id="admin-logout-submit"
+          type="submit"
+          class="rounded-lg border border-base-content/25 px-4 py-2 text-sm transition hover:bg-base-content/10"
+        >
+          Sair
+        </button>
+      </.form>
+    </header>
+
+    <div class="grid items-start gap-8 lg:grid-cols-2">
+      <section aria-labelledby="catalog-heading" class="space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <h2 id="catalog-heading" class="text-xl font-semibold">Entradas</h2>
+          <button
+            id="admin-new-entry"
+            type="button"
+            phx-click="new"
+            class="rounded-lg border border-base-content/25 px-3 py-2 text-sm transition hover:bg-base-content/10"
+          >
+            Nova entrada
+          </button>
+        </div>
+        <ul id="admin-entries" phx-update="stream" class="space-y-3">
+          <li
+            id="admin-entries-empty"
+            class="hidden rounded-xl border border-dashed border-base-content/25 p-5 text-sm text-base-content/70 only:block"
+          >
+            Nenhuma entrada cadastrada.
+          </li>
+          <%= for {id, entry} <- @streams.entries do %>
+            <li id={id} class="space-y-3 rounded-xl border border-base-content/15 p-4">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 class="break-all font-semibold">{entry.title}</h3>
+                <span class={[
+                  "rounded-full px-2.5 py-1 text-xs font-medium",
+                  if(entry.status == :published,
+                    do: "bg-emerald-500/15",
+                    else: "bg-base-content/10"
+                  )
+                ]}>
+                  {if(entry.status == :published, do: "Publicado", else: "Rascunho")}
+                </span>
+              </div>
+              <p class="break-all text-sm text-base-content/70">{entry.slug}</p>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  id={"admin-edit-#{entry.id}"}
+                  type="button"
+                  phx-click="edit"
+                  phx-value-id={entry.id}
+                  class="rounded-md px-2 py-1.5 text-sm underline-offset-4 hover:underline"
+                >
+                  Editar
+                </button>
+                <%= if entry.status == :published do %>
+                  <button
+                    id={"admin-unpublish-#{entry.id}"}
+                    type="button"
+                    phx-click="unpublish"
+                    phx-value-id={entry.id}
+                    class="rounded-md px-2 py-1.5 text-sm underline-offset-4 hover:underline"
+                  >
+                    Despublicar
+                  </button>
+                <% else %>
+                  <button
+                    id={"admin-publish-#{entry.id}"}
+                    type="button"
+                    phx-click="publish"
+                    phx-value-id={entry.id}
+                    class="rounded-md px-2 py-1.5 text-sm underline-offset-4 hover:underline"
+                  >
+                    Publicar
+                  </button>
+                <% end %>
+                <button
+                  id={"admin-delete-#{entry.id}"}
+                  type="button"
+                  phx-click="delete"
+                  phx-value-id={entry.id}
+                  data-confirm="Excluir esta entrada e seus anexos?"
+                  class="rounded-md px-2 py-1.5 text-sm text-error underline-offset-4 hover:underline"
+                >
+                  Excluir
+                </button>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+
+      <section
+        aria-labelledby="entry-heading"
+        class="space-y-5 rounded-xl border border-base-content/15 p-4 sm:p-6"
+      >
+        <h2 id="entry-heading" class="text-xl font-semibold">
+          {if(@entry.id, do: "Editar entrada", else: "Nova entrada")}
+        </h2>
+
+        <.form
+          for={@form}
+          id="admin-entry-form"
+          phx-change="validate"
+          phx-submit="save"
+          class="space-y-4"
+        >
+          <.input field={@form[:title]} label="Título" />
+          <.input field={@form[:slug]} label="Slug" />
+          <.input
+            field={@form[:category]}
+            type="select"
+            label="Categoria"
+            prompt="Selecione"
+            options={@categories}
+          />
+          <.input field={@form[:description]} type="textarea" label="Descrição" />
+          <.input field={@form[:body_markdown]} type="textarea" label="Conteúdo em Markdown" />
+          <.input field={@form[:repository_url]} type="url" label="URL do repositório" />
+          <.input field={@form[:demo_url]} type="url" label="URL da demonstração" />
+          <button
+            id="admin-save-entry"
+            type="submit"
+            phx-disable-with="Salvando…"
+            class="rounded-lg bg-base-content px-4 py-2 text-sm font-medium text-base-100 transition hover:opacity-80"
+          >
+            Salvar entrada
+          </button>
+        </.form>
+
+        <%= if @entry.id do %>
+          <section
+            aria-labelledby="attachments-heading"
+            class="space-y-4 border-t border-base-content/15 pt-5"
+          >
+            <h3 id="attachments-heading" class="font-semibold">Anexos</h3>
+            <ul id="admin-attachments" phx-update="stream" class="space-y-2">
+              <li
+                id="admin-attachments-empty"
+                class="hidden text-sm text-base-content/70 only:block"
+              >
+                Nenhum anexo.
+              </li>
+              <%= for {id, attachment} <- @streams.attachments do %>
+                <li
+                  id={id}
+                  class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-base-content/15 px-3 py-2 text-sm"
+                >
+                  <a href={~p"/attachments/#{attachment.id}"} class="break-all underline">{attachment.filename}</a>
+                  <button
+                    id={"admin-remove-#{attachment.id}"}
+                    type="button"
+                    phx-click="remove-attachment"
+                    phx-value-id={attachment.id}
+                    data-confirm="Remover este anexo?"
+                    class="text-error underline-offset-4 hover:underline"
+                  >
+                    Remover
+                  </button>
+                </li>
+              <% end %>
+            </ul>
+
+            <.form
+              for={@upload_form}
+              id="admin-upload-form"
+              phx-change="validate-upload"
+              phx-submit="upload"
+              class="space-y-3"
+            >
+              <label for={@uploads.attachment.ref} class="block text-sm font-medium">Adicionar arquivo</label>
+              <p id="admin-upload-hint" class="text-sm text-base-content/70">
+                PDF, PNG, JPEG, GIF, WebP, MP3 ou WAV. Até 10 MiB.
+              </p>
+              <.live_file_input
+                upload={@uploads.attachment}
+                aria-describedby="admin-upload-hint"
+                class="block w-full text-sm file:mr-3 file:rounded-md file:border file:border-base-content/25 file:px-3 file:py-2"
+              />
+              <%= for error <- upload_errors(@uploads.attachment) do %>
+                <p role="alert" class="text-sm text-error">{upload_error(error)}</p>
+              <% end %>
+              <%= for upload <- @uploads.attachment.entries do %>
+                <div id={"admin-upload-#{upload.ref}"} class="space-y-2 text-sm">
+                  <p class="break-all">{upload.client_name}</p>
+                  <%= for error <- upload_errors(@uploads.attachment, upload) do %>
+                    <p role="alert" class="text-error">{upload_error(error)}</p>
+                  <% end %>
+                  <progress
+                    :if={upload.progress > 0}
+                    value={upload.progress}
+                    max="100"
+                    aria-label="Progresso do envio"
+                    class="block w-full"
+                  />
+                  <button
+                    type="button"
+                    phx-click="cancel-upload"
+                    phx-value-ref={upload.ref}
+                    class="underline"
+                  >Cancelar seleção</button>
+                </div>
+              <% end %>
+              <button
+                id="admin-upload-submit"
+                type="submit"
+                disabled={@uploads.attachment.entries == []}
+                phx-disable-with="Enviando…"
+                class="rounded-lg border border-base-content/25 px-4 py-2 text-sm transition hover:bg-base-content/10 disabled:opacity-50"
+              >
+                Incluir anexo
+              </button>
+            </.form>
+          </section>
+        <% end %>
+      </section>
+    </div>
+  </section>
+</Layouts.app>
