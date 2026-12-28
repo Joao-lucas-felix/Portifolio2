@@ -31,6 +31,7 @@ defmodule Portfolio.MixProject do
   defp elixirc_paths(:test), do: ["lib", "test/support"]
   defp elixirc_paths(_), do: ["lib"]
 
+  # Declara as dependências da aplicação e das ferramentas de desenvolvimento.
   defp deps do
     [
       {:phoenix, "~> 1.8.15"},
@@ -60,6 +61,8 @@ defmodule Portfolio.MixProject do
        depth: 1},
       {:swoosh, "~> 1.16"},
       {:req, "~> 0.5"},
+      {:mdex, "~> 0.16.0"},
+      {:mdex_native, "~> 0.5"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
       {:gettext, "~> 1.0"},

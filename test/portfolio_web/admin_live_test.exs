@@ -90,6 +90,49 @@ defmodule PortfolioWeb.AdminLiveTest do
     assert Attachments.list(entry) == []
   end
 
+  test "importa Markdown em UTF-8, atualiza a prévia e só grava ao salvar", %{view: view} do
+    markdown = "# Publicação\r\n\r\nVeja [o projeto](https://example.com).\r\n"
+
+    form(view, "#admin-entry-form",
+      entry: %{title: "Projeto", slug: "projeto", description: "Descrição", category: "writing"}
+    )
+    |> render_change()
+
+    import_markdown(view, markdown)
+
+    assert has_element?(view, "#admin-markdown-preview h1", "Publicação")
+    assert has_element?(view, "#admin-markdown-preview a[href='https://example.com']")
+    assert Content.list_entries() == []
+
+    form(view, "#admin-entry-form",
+      entry: %{body_markdown: String.replace(markdown, "\r\n", "\n")}
+    )
+    |> render_submit()
+
+    assert [%{title: "Projeto", body_markdown: ^markdown}] = Content.list_entries()
+  end
+
+  test "rejeita arquivo que não é UTF-8 e mantém a prévia do texto digitado", %{view: view} do
+    form(view, "#admin-entry-form", entry: %{body_markdown: "**Texto digitado**"})
+    |> render_change()
+
+    import_markdown(view, <<255>>)
+
+    assert has_element?(view, "[role=alert]", "UTF-8")
+    assert has_element?(view, "#admin-markdown-preview strong", "Texto digitado")
+  end
+
+  # Envia um arquivo Markdown pelo formulário dedicado à importação.
+  defp import_markdown(view, content) do
+    input =
+      file_input(view, "#admin-markdown-import", :markdown, [
+        %{name: "projeto.md", content: content, type: "text/markdown", size: byte_size(content)}
+      ])
+
+    render_upload(input, "projeto.md")
+    form(view, "#admin-markdown-import") |> render_submit()
+  end
+
   # Cria um rascunho pelo formulário e retorna o registro gravado.
   defp create_entry(view) do
     form(view, "#admin-entry-form",

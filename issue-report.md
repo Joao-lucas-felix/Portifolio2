@@ -7,8 +7,8 @@ Consulte a issue no GitHub para obter a especificação e os critérios de aceit
 | [#1 · Modelar projetos e publicações][1] | Integrada em dev pelo [PR #10](https://github.com/Joao-lucas-felix/Portifolio2/pull/10) |
 | [#2 · Autenticar e proteger a área administrativa][2] | Integrada em dev pelo [PR #11](https://github.com/Joao-lucas-felix/Portifolio2/pull/11) |
 | [#3 · Integrar anexos locais e controlar a visibilidade][3] | Integrada em dev pelo [PR #12](https://github.com/Joao-lucas-felix/Portifolio2/pull/12) |
-| [#4 · Construir o painel de gestão de conteúdo][4] | [PR #13](https://github.com/Joao-lucas-felix/Portifolio2/pull/13) aberto para `dev`, aguardando revisão humana |
-| [#5 · Implementar edição e leitura segura de Markdown][5] | Aberta |
+| [#4 · Construir o painel de gestão de conteúdo][4] | Integrada em `dev` pelo [PR #13](https://github.com/Joao-lucas-felix/Portifolio2/pull/13) |
+| [#5 · Implementar edição e leitura segura de Markdown][5] | [PR #14](https://github.com/Joao-lucas-felix/Portifolio2/pull/14) aberto para `dev`, aguardando revisão humana |
 | [#6 · Construir o portfólio público][6] | Aberta |
 | [#7 · Entregar a API REST v1 com HATEOAS][7] | Aberta |
 | [#8 · Integrar Appwrite Cloud ao armazenamento de anexos][8] | Aberta |
@@ -46,6 +46,17 @@ Consulte a issue no GitHub para obter a especificação e os critérios de aceit
 - O painel autenticado deve listar, criar, editar, excluir, publicar e despublicar entradas, incluir e remover anexos e exibir erros de validação e armazenamento.
 - O cadastro da entrada precede o envio de anexos. Ao remover um anexo ou excluir a entrada, o painel executa a limpeza de órfãos e informa se ela ficou pendente.
 - Verificação: `mix precommit` passou com 20 testes, incluindo validação do formulário, operações do catálogo, acesso anônimo negado, remoção de arquivos e falhas de formato e armazenamento. `git diff --check` passou.
+
+## [#5 · Implementar edição e leitura segura de Markdown][5]
+
+- Branch `feat/safe-markdown`, criada a partir de `dev` após a integração da issue #4.
+- O painel deve importar arquivos `.md` em UTF-8 para o editor e exibir uma prévia. A renderização será compartilhada com o site, preservará o texto original no banco e produzirá HTML sanitizado.
+- A verificação deve cobrir links, blocos de código, scripts e URLs inseguras.
+- O renderizador compartilhado usa MDEx 0.16 e seu parser nativo. O HTML embutido é escapado e o resultado passa pelo sanitizador antes da renderização em HEEx.
+- A importação aceita um arquivo `.md` em UTF-8 de até 256 KiB. Atualiza o editor e a prévia, mantém os demais campos e só grava ao salvar a entrada. O salvamento preserva as quebras de linha originais quando o navegador apenas as normaliza.
+- Verificação: `mix precommit` passou com 24 testes, incluindo links, código, scripts, URLs inseguras, importação válida e inválida e preservação da fonte. `git diff --check` passou.
+- Teste manual: o build Docker falhou no download do Tailwind 4.3.3 por `max_path_length_reached` na validação TLS. O Phoenix foi iniciado no WSL com os binários de assets já instalados e o PostgreSQL do Compose.
+- O usuário confirmou o funcionamento da prévia no painel. O commit `7b9016b` foi publicado em `feat/safe-markdown` e enviado para revisão pelo [PR #14](https://github.com/Joao-lucas-felix/Portifolio2/pull/14).
 
 [1]: https://github.com/Joao-lucas-felix/Portifolio2/issues/1
 [2]: https://github.com/Joao-lucas-felix/Portifolio2/issues/2
