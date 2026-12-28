@@ -3,6 +3,7 @@ defmodule PortfolioWeb.AdminLive do
 
   alias Portfolio.Content
   alias Portfolio.Content.{Attachments, Entry}
+  alias PortfolioWeb.Markdown
 
   @categories [
     {"Programação", :programming},
@@ -18,11 +19,45 @@ defmodule PortfolioWeb.AdminLive do
      |> assign(
        logout_form: to_form(%{}, as: :logout),
        upload_form: to_form(%{}, as: :attachment),
+       markdown_form: to_form(%{}, as: :markdown),
        categories: @categories
      )
      |> allow_upload(:attachment, Attachments.upload_options())
+     |> allow_upload(:markdown, accept: ~w(.md), max_entries: 1, max_file_size: 256 * 1024)
      |> refresh_entries()
      |> edit_entry(%Entry{})}
+  end
+
+  # Recebe a seleção do arquivo e deixa o LiveView aplicar as restrições do upload.
+  def handle_event("validate-markdown", _params, socket), do: {:noreply, socket}
+
+  # Substitui somente o Markdown do formulário quando o arquivo é UTF-8 válido.
+  def handle_event("import-markdown", _params, socket) do
+    case uploaded_entries(socket, :markdown) do
+      {[_upload], []} ->
+        [result] = consume_uploaded_entries(socket, :markdown, &read_markdown/2)
+
+        case result do
+          {:ok, markdown} ->
+            attrs = Map.put(socket.assigns.form.params || %{}, "body_markdown", markdown)
+
+            form =
+              socket.assigns.entry |> Content.change_entry(attrs) |> to_form(action: :validate)
+
+            {:noreply, socket |> assign(:form, form) |> put_flash(:info, "Markdown importado.")}
+
+          {:error, message} ->
+            {:noreply, put_flash(socket, :error, message)}
+        end
+
+      _ ->
+        {:noreply, socket}
+    end
+  end
+
+  # Libera o seletor para uma nova tentativa de importação.
+  def handle_event("cancel-markdown", %{"ref" => ref}, socket) do
+    {:noreply, cancel_upload(socket, :markdown, ref)}
   end
 
   # Abre um editor vazio e descarta o upload pendente da entrada anterior.
@@ -35,12 +70,15 @@ defmodule PortfolioWeb.AdminLive do
 
   # Apresenta os erros dos campos sem persistir a entrada.
   def handle_event("validate", %{"entry" => attrs}, socket) do
+    attrs = preserve_markdown_line_endings(attrs, socket.assigns.form[:body_markdown].value)
     form = socket.assigns.entry |> Content.change_entry(attrs) |> to_form(action: :validate)
     {:noreply, assign(socket, :form, form)}
   end
 
   # Grava um rascunho novo ou atualiza a entrada em edição.
   def handle_event("save", %{"entry" => attrs}, socket) do
+    attrs = preserve_markdown_line_endings(attrs, socket.assigns.form[:body_markdown].value)
+
     result =
       case socket.assigns.entry do
         %Entry{id: nil} -> Content.create_entry(attrs)
@@ -151,6 +189,36 @@ defmodule PortfolioWeb.AdminLive do
   # Ignora solicitações de remoção recebidas depois que o editor saiu da entrada.
   def handle_event("remove-attachment", _params, socket), do: {:noreply, socket}
 
+  # Mantém as quebras originais quando o navegador normaliza o texto sem outras alterações.
+  defp preserve_markdown_line_endings(%{"body_markdown" => submitted} = attrs, original)
+       when is_binary(submitted) and is_binary(original) do
+    if String.replace(submitted, ~r/\r\n?/, "\n") == String.replace(original, ~r/\r\n?/, "\n") do
+      Map.put(attrs, "body_markdown", original)
+    else
+      attrs
+    end
+  end
+
+  defp preserve_markdown_line_endings(attrs, _original), do: attrs
+
+  # Verifica a extensão e lê o arquivo temporário sem modificar os bytes do original.
+  defp read_markdown(%{path: path}, upload) do
+    with ".md" <- upload.client_name |> Path.extname() |> String.downcase(:ascii),
+         {:ok, markdown} <- File.read(path) do
+      if String.valid?(markdown) and not String.contains?(markdown, <<0>>) do
+        {:ok, {:ok, markdown}}
+      else
+        {:ok, {:error, "Selecione um arquivo Markdown de texto em UTF-8."}}
+      end
+    else
+      {:error, _reason} ->
+        {:ok, {:error, "Não foi possível ler o arquivo Markdown."}}
+
+      _extension ->
+        {:ok, {:error, markdown_upload_error(:not_accepted)}}
+    end
+  end
+
   # Consome o arquivo concluído e apresenta o resultado do armazenamento.
   defp store_upload(socket, entry) do
     results =
@@ -191,8 +259,10 @@ defmodule PortfolioWeb.AdminLive do
   # Troca o formulário, cancela uploads pendentes e carrega os anexos da entrada.
   defp edit_entry(socket, entry) do
     socket =
-      Enum.reduce(socket.assigns.uploads.attachment.entries, socket, fn upload, acc ->
-        cancel_upload(acc, :attachment, upload.ref)
+      Enum.reduce([:attachment, :markdown], socket, fn name, acc ->
+        Enum.reduce(acc.assigns.uploads[name].entries, acc, fn upload, acc ->
+          cancel_upload(acc, name, upload.ref)
+        end)
       end)
 
     attachments = if entry.id, do: Attachments.list(entry), else: []
@@ -210,6 +280,16 @@ defmodule PortfolioWeb.AdminLive do
 
       {:error, _reason} ->
         put_flash(socket, :error, message <> " A limpeza dos arquivos ficou pendente.")
+    end
+  end
+
+  # Descreve como corrigir os erros de seleção do arquivo Markdown.
+  defp markdown_upload_error(reason) do
+    case reason do
+      :too_large -> "O arquivo Markdown excede 256 KiB."
+      :too_many_files -> "Selecione um arquivo por vez."
+      :not_accepted -> "Selecione um arquivo com extensão .md."
+      _ -> "Não foi possível enviar o arquivo Markdown."
     end
   end
 

@@ -125,7 +125,13 @@
             options={@categories}
           />
           <.input field={@form[:description]} type="textarea" label="Descrição" />
-          <.input field={@form[:body_markdown]} type="textarea" label="Conteúdo em Markdown" />
+          <.input
+            field={@form[:body_markdown]}
+            type="textarea"
+            label="Conteúdo em Markdown"
+            rows="10"
+            phx-debounce="300"
+          />
           <.input field={@form[:repository_url]} type="url" label="URL do repositório" />
           <.input field={@form[:demo_url]} type="url" label="URL da demonstração" />
           <button
@@ -137,6 +143,66 @@
             Salvar entrada
           </button>
         </.form>
+
+        <.form
+          for={@markdown_form}
+          id="admin-markdown-import"
+          phx-change="validate-markdown"
+          phx-submit="import-markdown"
+          class="space-y-3 border-t border-base-content/15 pt-5"
+        >
+          <label for={@uploads.markdown.ref} class="block text-sm font-medium">
+            Importar Markdown
+          </label>
+          <p id="admin-markdown-hint" class="text-sm text-base-content/70">
+            Um arquivo .md em UTF-8, até 256 KiB. A importação substitui o texto no editor.
+          </p>
+          <.live_file_input
+            upload={@uploads.markdown}
+            aria-describedby="admin-markdown-hint"
+            class="block w-full text-sm file:mr-3 file:rounded-md file:border file:border-base-content/25 file:px-3 file:py-2"
+          />
+          <%= for error <- upload_errors(@uploads.markdown) do %>
+            <p role="alert" class="text-sm text-error">{markdown_upload_error(error)}</p>
+          <% end %>
+          <%= for upload <- @uploads.markdown.entries do %>
+            <div id={"admin-markdown-file-#{upload.ref}"} class="space-y-2 text-sm">
+              <p class="break-all">{upload.client_name}</p>
+              <%= for error <- upload_errors(@uploads.markdown, upload) do %>
+                <p role="alert" class="text-error">{markdown_upload_error(error)}</p>
+              <% end %>
+              <button
+                type="button"
+                phx-click="cancel-markdown"
+                phx-value-ref={upload.ref}
+                class="underline"
+              >Cancelar seleção</button>
+            </div>
+          <% end %>
+          <button
+            id="admin-import-markdown"
+            type="submit"
+            disabled={@uploads.markdown.entries == []}
+            phx-disable-with="Importando…"
+            class="rounded-lg border border-base-content/25 px-4 py-2 text-sm transition hover:bg-base-content/10 disabled:opacity-50"
+          >
+            Importar arquivo
+          </button>
+        </.form>
+
+        <section aria-labelledby="admin-markdown-heading" class="space-y-3">
+          <h3 id="admin-markdown-heading" class="font-semibold">Prévia do Markdown</h3>
+          <div
+            id="admin-markdown-preview"
+            class="overflow-x-auto break-words rounded-lg border border-base-content/15 p-4 [&_a]:underline [&_blockquote]:border-s-2 [&_blockquote]:ps-3 [&_h1]:text-2xl [&_h2]:text-xl [&_h3]:text-lg [&_ol]:list-decimal [&_ol]:ps-6 [&_p]:mb-2 [&_pre]:overflow-x-auto [&_pre]:rounded [&_pre]:bg-base-content/10 [&_pre]:p-3 [&_ul]:list-disc [&_ul]:ps-6"
+          >
+            <%= if @form[:body_markdown].value in [nil, ""] do %>
+              <p class="text-sm text-base-content/70">O conteúdo aparecerá aqui.</p>
+            <% else %>
+              {Markdown.render(@form[:body_markdown].value)}
+            <% end %>
+          </div>
+        </section>
 
         <%= if @entry.id do %>
           <section
