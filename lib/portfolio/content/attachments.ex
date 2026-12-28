@@ -4,6 +4,7 @@ defmodule Portfolio.Content.Attachments do
   alias Portfolio.Content.{Attachment, Entry}
   alias Portfolio.Repo
   import Bitwise
+  import Ecto.Query
   import Ecto.Changeset
 
   @max_bytes 10 * 1024 * 1024
@@ -17,6 +18,28 @@ defmodule Portfolio.Content.Attachments do
     ".mp3" => "audio/mpeg",
     ".wav" => "audio/wav"
   }
+
+  # Configura a seleção de arquivos com os mesmos limites usados no armazenamento.
+  def upload_options, do: [accept: Map.keys(@formats), max_file_size: @max_bytes]
+
+  # Lista os anexos da entrada na ordem em que foram incluídos.
+  def list(%Entry{id: entry_id}) do
+    Repo.all(
+      from attachment in Attachment,
+        where: attachment.entry_id == ^entry_id,
+        order_by: [attachment.inserted_at, attachment.id]
+    )
+  end
+
+  # Retira o acesso ao anexo da entrada e deixa o arquivo para a limpeza de órfãos.
+  def remove(%Entry{id: entry_id}, id) do
+    with {:ok, id} <- cast_id(id),
+         %Attachment{} = attachment <- Repo.get_by(Attachment, id: id, entry_id: entry_id) do
+      Repo.delete(attachment, allow_stale: true)
+    else
+      _missing -> {:error, :not_found}
+    end
+  end
 
   # Armazena um upload usando o mesmo UUID a cada tentativa da operação.
   def store(%Entry{id: entry_id}, id, %Plug.Upload{filename: filename, path: source})
