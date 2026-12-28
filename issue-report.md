@@ -7,7 +7,7 @@ Consulte a issue no GitHub para obter a especificação e os critérios de aceit
 | [#1 · Modelar projetos e publicações][1] | Integrada em dev pelo [PR #10](https://github.com/Joao-lucas-felix/Portifolio2/pull/10) |
 | [#2 · Autenticar e proteger a área administrativa][2] | Integrada em dev pelo [PR #11](https://github.com/Joao-lucas-felix/Portifolio2/pull/11) |
 | [#3 · Integrar anexos locais e controlar a visibilidade][3] | Integrada em dev pelo [PR #12](https://github.com/Joao-lucas-felix/Portifolio2/pull/12) |
-| [#4 · Construir o painel de gestão de conteúdo][4] | Implementada, aguardando revisão do diff |
+| [#4 · Construir o painel de gestão de conteúdo][4] | [PR #13](https://github.com/Joao-lucas-felix/Portifolio2/pull/13) aberto para `dev`, aguardando revisão humana |
 | [#5 · Implementar edição e leitura segura de Markdown][5] | Aberta |
 | [#6 · Construir o portfólio público][6] | Aberta |
 | [#7 · Entregar a API REST v1 com HATEOAS][7] | Aberta |
